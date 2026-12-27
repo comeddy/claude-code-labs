@@ -244,8 +244,9 @@ aws sts get-caller-identity --query Account --output text</code></pre>
 5) API 계약: GET /healthz, GET /api/articles(소스별 최신 목록 + 소스 상태),
    POST /api/lens (아래 6, 같은 10분 버킷 캐시)
 6) 렌즈(LLM, 이 캡스톤의 심장): Bedrock Converse를 SDK 없이 httpx 직접 REST로.
-   POST https://bedrock-runtime.ap-northeast-2.amazonaws.com/model/global.anthropic.claude-sonnet-4-6/converse
-   Authorization: Bearer(환경변수 AWS_BEARER_TOKEN_BEDROCK), maxTokens 1500.
+   POST https://bedrock-runtime.ap-northeast-2.amazonaws.com/model/global.anthropic.claude-sonnet-5-6/converse
+   Authorization: Bearer(환경변수 AWS_BEARER_TOKEN_BEDROCK), maxTokens 4000.
+   응답은 content에서 text 블록만 이어 붙인다(추론 블록이 먼저 온다).
    입력은 4개 소스의 최신 헤드라인+요약 묶음. 출력은 반드시 JSON만:
    {"clusters":[{"topic":"한국어 토픽명","summary":"공통 사실 2문장",
      "frames":{"bbc":"이 매체의 프레임 1문장","guardian":"...","nhk":"...","yna":"..."},
@@ -341,7 +342,7 @@ curl -s localhost:8000/api/articles | head -c 500; echo</code></pre>
 <p class="body" style="color:#A6ABBE">이 미션의 바탕 학습: <a href="ClaudeCode_Ch3_HandsOnLab.html" style="color:#c9a2ff">Ch3</a>에서 본 Bedrock 자격과 Secrets 주입의 배경, 그 위에서 도는 REST 계약.</p>
 <div class="code-wrap prompt" data-code-kind="prompt">
 <div class="code-head"><span class="code-label">Claude 세션 입력, 렌즈</span><button aria-label="Claude 세션 입력, 렌즈 복사" class="ws-copy" data-copy-code="workshop-code-011" data-copy-label="Claude 세션 입력, 렌즈 복사" type="button">복사</button></div>
-<pre id="workshop-code-011"><code>/superpowers:executing-plans Phase 3(렌즈)을 구현해줘. llm 모듈: httpx POST converse(Bearer, maxTokens 1500, 타임아웃 504/파싱 502), 시스템 프롬프트에 요구 6의 JSON 스키마와 "JSON 외 출력 금지, 코드펜스 금지"를 명시, 응답은 json.loads 전에 백틱/여백 방어적 제거. POST /api/lens(10분 버킷 캐시). 화면 렌즈 뷰: 토픽 카드에 공통 요약 + 4개 프레임 나란히, 미보도 회색, sources 인덱스로 근거 기사 링크 칩, 뷰 전환 토글.</code></pre>
+<pre id="workshop-code-011"><code>/superpowers:executing-plans Phase 3(렌즈)을 구현해줘. llm 모듈: httpx POST converse(Bearer, maxTokens 4000, 응답은 text 블록만, 타임아웃 504/파싱 502), 시스템 프롬프트에 요구 6의 JSON 스키마와 "JSON 외 출력 금지, 코드펜스 금지"를 명시, 응답은 json.loads 전에 백틱/여백 방어적 제거. POST /api/lens(10분 버킷 캐시). 화면 렌즈 뷰: 토픽 카드에 공통 요약 + 4개 프레임 나란히, 미보도 회색, sources 인덱스로 근거 기사 링크 칩, 뷰 전환 토글.</code></pre>
 </div>
 <div class="code-wrap" data-code-kind="terminal">
 <div class="code-head"><span class="code-label"><span aria-hidden="true" class="terminal-lights"><span class="terminal-light-close"></span><span class="terminal-light-minimize"></span><span class="terminal-light-zoom"></span></span>Terminal, 렌즈 스모크</span><button aria-label="Terminal, 렌즈 스모크 복사" class="ws-copy" data-copy-code="workshop-code-012" data-copy-label="Terminal, 렌즈 스모크 복사" type="button">복사</button></div>
@@ -504,7 +505,7 @@ Slack에 붙여넣기 좋은 플레인 텍스트(토픽별 3줄 + 링크)로 만
 </div>
 <footer>
 <div class="who">Claude Code Deep Dive Workshop, Capstone 6</div>
-<div>기준: Claude Code 2.1.x + FastAPI + Bedrock REST, Sonnet 4.6, 2026.08</div>
+<div>기준: Claude Code 2.1.x + FastAPI + Bedrock REST, Sonnet 5.6, 2026.12</div>
 </footer>
 
 
